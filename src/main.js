@@ -4,7 +4,7 @@ import  * as THREE from 'three'
 import GUI from "lil-gui";
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
-import {HDRLoader} from "three/addons";
+import {FlyControls, HDRLoader} from "three/addons";
 import gsap from 'gsap';
 import { DragControls } from 'three/addons/controls/DragControls.js';
 
@@ -19,12 +19,6 @@ const sizes = {
     width: window.innerWidth,
     height: window.innerHeight
 
-}
-const obj = {
-    sunRadius: 1.5,
-    spin: () => {
-        gsap.to(sun.rotation,{duration: 1 , y:sun.rotation.y + Math.PI})
-    }
 }
 window.addEventListener('resize', () => {
     sizes.width = window.innerWidth;
@@ -57,45 +51,65 @@ const planetsUI = gui.addFolder('planets');
 const sunUi = planetsUI.addFolder('sunUi');
 const material = new THREE.MeshBasicMaterial({})
 material.color = new THREE.Color('#F54927')
-const Planets = {
-    sun: new THREE.Mesh( new THREE.SphereGeometry(obj.sunRadius,256,256) ,
-        new THREE.MeshBasicMaterial({
+const PlanetRadius = {
+    sunRadius: 1.5,
+    mercuryRadius:0.3,
+    venusRadius:0.3,
+    earthRadius:0.3,
+}
+const Planets =[
+    {
+        name:'sun',
+        radius:PlanetRadius.sunRadius,
+        distance: 0,
+        material:  new THREE.MeshBasicMaterial({
             map: sunTexture,
-        })),
-    mercury: new THREE.Mesh(  new THREE.SphereGeometry(0.3,16,16),
-        material),
+        }),
+        segments:256,
 
-    venus: new THREE.Mesh(  new THREE.SphereGeometry(0.3,16,16),
-        material),
-    earth: new THREE.Mesh(  new THREE.SphereGeometry(0.3,16,16),
-        material),
-}
-const Distances = {
-    sun: 0.0,
-    mercury: 2.5,
-    venus: 6.5,
-    earth: 10.5,
-}
-Object.keys(Distances).forEach((dis) => {
-    const planetMesh = Planets[dis] // it will get Mesh
-    const distance = Distances[dis] // it will get distance
-    planetMesh.position.x = distance
-    scene.add(planetMesh)
+    }, {
+        name: "mercury",
+        radius: PlanetRadius.mercuryRadius,
+        distance: 2.5,
+        material,
+        segments: 16,
+    }
+        ,
+    {
+        name: "venus",
+        radius: PlanetRadius.venusRadius,
+        distance: 6.5,
+        material,
+        segments: 16,
+    } , {
+        name: "earth",
+        radius: PlanetRadius.earthRadius,
+        distance: 6.5,
+        material,
+        segments: 16,
+}]
+
+Planets.map((planet) => {
+      planet.mesh = new THREE.Mesh(
+          new THREE.SphereGeometry(planet.radius,planet.segments,planet.segments),
+          planet.material)
+    planet.mesh.position.x = planet.distance
+    scene.add(planet.mesh)
+
 })
-
-sunUi.add(obj,'sunRadius')
+const sun = Planets.find(p => p.name === 'sun');
+sunUi.add(PlanetRadius,'sunRadius')
     .min(0.2)
     .max(2.5)
     .step(0.2)
     .onFinishChange(()=>{
-        Planets.sun.geometry.dispose()
-        Planets.sun.geometry = new THREE.SphereGeometry(
-            obj.sunRadius,
+        sun.mesh.geometry.dispose()
+        sun.mesh.geometry = new THREE.SphereGeometry(
+            PlanetRadius.sunRadius,
             256,
             256) ;
     })
 
-scene.add(Planets.sun,Planets.mercury,Planets.venus,Planets.earth)
 
 /*
 camera
@@ -124,8 +138,21 @@ environment
 /*
 controls
  */
-const controls = new OrbitControls(camera,canvas)
+const Meshes = Planets.map((planet) => planet.mesh)
 
+const controls = new OrbitControls(camera, canvas)
+const dragControls = new DragControls(Meshes, camera, canvas)
+// const flyControls = new FlyControls(camera,canvas)
+// flyControls.movementSpeed = 5
+// flyControls.rollSpeed = 0.5
+// flyControls.dragToLook = true
+dragControls.addEventListener("dragstart", ()=>{
+    controls.enabled = false;
+})
+
+dragControls.addEventListener("dragend", ()=>{
+    controls.enabled = true;
+})
 /*
 renderer
  */
@@ -135,12 +162,19 @@ const renderer = new THREE.WebGLRenderer({
 });
 renderer.setSize(sizes.width, sizes.height);
 
+
 const sunAnimate = () => {
-    gsap.to(Planets.sun.rotation,{duration: 1 , y:Planets.sun.rotation.y + 0.04})
+    gsap.to(sun.mesh.rotation,{duration: 1 , y:sun.mesh.rotation.y + 0.04})
 }
+
+// const clock = new THREE.Clock()
+
 const animate = () => {
     sunAnimate();
     controls.update()
+    dragControls.update()
+    // const delta = clock.getDelta()
+    // flyControls.update()
     renderer.render(scene, camera);
     window.requestAnimationFrame(animate);
 }
