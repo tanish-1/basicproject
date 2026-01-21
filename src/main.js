@@ -60,7 +60,7 @@ const venusUi = planetsUI.addFolder('venusUi');
 const earthUi = planetsUI.addFolder('earthUi');
 
 const material = new THREE.MeshBasicMaterial({})
-material.color = new THREE.Color('#F54927')
+
 const PlanetRadius = {
     sunRadius: 2.8,
     mercuryRadius: 0.9,
@@ -104,12 +104,13 @@ const Planets =[
         }),
         segments: 64,
 }]
-
+let distance = 0
 Planets.map((planet) => {
       planet.mesh = new THREE.Mesh(
           new THREE.SphereGeometry(planet.radius,planet.segments,planet.segments),
           planet.material)
-    planet.mesh.position.x = planet.distance
+    planet.mesh.position.x = distance
+    distance += planet.radius * 2.8 + 3
     scene.add(planet.mesh)
 
 })
@@ -148,10 +149,10 @@ venusUi.add(PlanetRadius,'venusRadius')
     .step(0.2)
     .onFinishChange(()=>{
         venus.mesh.geometry.dispose()
-        mercury.mesh.geometry = new THREE.SphereGeometry(
+        venus.mesh.geometry = new THREE.SphereGeometry(
             PlanetRadius.venusRadius,
             64,
-            64) ;
+            64);
     })
 earthUi.add(PlanetRadius,'earthRadius')
     .min(0.2)
@@ -175,7 +176,8 @@ const camera = new THREE.PerspectiveCamera(
     0.1,
     100
 )
-camera.position.set(0,0,5)
+camera.position.set(0, 4, 22)
+camera.lookAt(0, 0, 0)
 scene.add(camera)
 
 
@@ -187,7 +189,6 @@ const stars = new HDRLoader()
 stars.load('./textures/stars1.hdr',(environmentMap)=>{
     environmentMap.mapping = THREE.EquirectangularReflectionMapping
     scene.background = environmentMap
-    scene.environment = environmentMap
 })
 /*
 controls
@@ -196,6 +197,7 @@ const Meshes = Planets.map((planet) => planet.mesh)
 
 const controls = new OrbitControls(camera, canvas)
 const dragControls = new DragControls(Meshes, camera, canvas)
+
 
 dragControls.addEventListener("dragstart", ()=>{
     controls.enabled = false;
