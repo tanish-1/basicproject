@@ -42,20 +42,30 @@ Texture
 const textLoader = new THREE.TextureLoader();
 
 const sunTexture = textLoader.load('./textures/Sun.png')
+const mercuryTexture = textLoader.load('./textures/mercury.png')
+const venusTexture = textLoader.load('./textures/Venus.png')
+const earthTexture = textLoader.load('./textures/Earth.png')
 sunTexture.colorSpace = THREE.SRGBColorSpace
+mercuryTexture.colorSpace = THREE.SRGBColorSpace
+venusTexture.colorSpace = THREE.SRGBColorSpace
+earthTexture.colorSpace = THREE.SRGBColorSpace
 /*
 objects
  */
 
 const planetsUI = gui.addFolder('planets');
 const sunUi = planetsUI.addFolder('sunUi');
+const mercuryUi = planetsUI.addFolder('mercuryUi');
+const venusUi = planetsUI.addFolder('venusUi');
+const earthUi = planetsUI.addFolder('earthUi');
+
 const material = new THREE.MeshBasicMaterial({})
 material.color = new THREE.Color('#F54927')
 const PlanetRadius = {
-    sunRadius: 1.5,
-    mercuryRadius:0.3,
-    venusRadius:0.3,
-    earthRadius:0.3,
+    sunRadius: 2.8,
+    mercuryRadius: 0.9,
+    venusRadius:1.2,
+    earthRadius:1.4,
 }
 const Planets =[
     {
@@ -70,23 +80,29 @@ const Planets =[
     }, {
         name: "mercury",
         radius: PlanetRadius.mercuryRadius,
-        distance: 2.5,
-        material,
-        segments: 16,
+        distance: 6,
+        material:  new THREE.MeshBasicMaterial({
+            map: mercuryTexture,
+        }),
+        segments: 32,
     }
         ,
     {
         name: "venus",
         radius: PlanetRadius.venusRadius,
-        distance: 6.5,
-        material,
-        segments: 16,
+        distance: 10,
+        material: new THREE.MeshBasicMaterial({
+            map: venusTexture,
+        }),
+        segments: 64,
     } , {
         name: "earth",
         radius: PlanetRadius.earthRadius,
-        distance: 6.5,
-        material,
-        segments: 16,
+        distance: 16,
+        material:  new THREE.MeshBasicMaterial({
+            map: earthTexture,
+        }),
+        segments: 64,
 }]
 
 Planets.map((planet) => {
@@ -97,10 +113,14 @@ Planets.map((planet) => {
     scene.add(planet.mesh)
 
 })
+
 const sun = Planets.find(p => p.name === 'sun');
+const mercury = Planets.find(p => p.name === 'mercury');
+const venus = Planets.find(p => p.name === 'venus');
+const earth = Planets.find(p => p.name === 'earth');
 sunUi.add(PlanetRadius,'sunRadius')
     .min(0.2)
-    .max(2.5)
+    .max(4.5)
     .step(0.2)
     .onFinishChange(()=>{
         sun.mesh.geometry.dispose()
@@ -110,6 +130,40 @@ sunUi.add(PlanetRadius,'sunRadius')
             256) ;
     })
 
+mercuryUi.add(PlanetRadius,'mercuryRadius')
+    .min(0.2)
+    .max(2.0)
+    .step(0.2)
+    .onFinishChange(()=>{
+        mercury.mesh.geometry.dispose()
+        mercury.mesh.geometry = new THREE.SphereGeometry(
+            PlanetRadius.mercuryRadius,
+            32,
+            32) ;
+    })
+
+venusUi.add(PlanetRadius,'venusRadius')
+    .min(0.2)
+    .max(3.0)
+    .step(0.2)
+    .onFinishChange(()=>{
+        venus.mesh.geometry.dispose()
+        mercury.mesh.geometry = new THREE.SphereGeometry(
+            PlanetRadius.venusRadius,
+            64,
+            64) ;
+    })
+earthUi.add(PlanetRadius,'earthRadius')
+    .min(0.2)
+    .max(3.0)
+    .step(0.2)
+    .onFinishChange(()=>{
+        earth.mesh.geometry.dispose()
+        earth.mesh.geometry = new THREE.SphereGeometry(
+            PlanetRadius.earthRadius,
+            64,
+            64) ;
+    })
 
 /*
 camera
@@ -121,7 +175,7 @@ const camera = new THREE.PerspectiveCamera(
     0.1,
     100
 )
-camera.position.set(0,0,3)
+camera.position.set(0,0,5)
 scene.add(camera)
 
 
@@ -129,12 +183,12 @@ scene.add(camera)
 environment
  */
 
-// const stars = new HDRLoader()
-// stars.load('./textures/stars1.hdr',(environmentMap)=>{
-//     environmentMap.mapping = THREE.EquirectangularReflectionMapping
-//     scene.background = environmentMap
-//     scene.environment = environmentMap
-// })
+const stars = new HDRLoader()
+stars.load('./textures/stars1.hdr',(environmentMap)=>{
+    environmentMap.mapping = THREE.EquirectangularReflectionMapping
+    scene.background = environmentMap
+    scene.environment = environmentMap
+})
 /*
 controls
  */
@@ -142,10 +196,7 @@ const Meshes = Planets.map((planet) => planet.mesh)
 
 const controls = new OrbitControls(camera, canvas)
 const dragControls = new DragControls(Meshes, camera, canvas)
-// const flyControls = new FlyControls(camera,canvas)
-// flyControls.movementSpeed = 5
-// flyControls.rollSpeed = 0.5
-// flyControls.dragToLook = true
+
 dragControls.addEventListener("dragstart", ()=>{
     controls.enabled = false;
 })
@@ -166,15 +217,23 @@ renderer.setSize(sizes.width, sizes.height);
 const sunAnimate = () => {
     gsap.to(sun.mesh.rotation,{duration: 1 , y:sun.mesh.rotation.y + 0.04})
 }
-
-// const clock = new THREE.Clock()
-
+const mercuryAnimate = () => {
+    gsap.to(mercury.mesh.rotation,{duration: 1 , y:mercury.mesh.rotation.y + 0.04})
+}
+const venusAnimate = () => {
+    gsap.to(venus.mesh.rotation,{duration: 1 , y:venus.mesh.rotation.y + 0.04})
+}
+const earthAnimate = () => {
+    gsap.to(earth.mesh.rotation,{duration: 1 , y:earth.mesh.rotation.y + 0.04})
+}
 const animate = () => {
     sunAnimate();
+    mercuryAnimate()
+    venusAnimate()
+    earthAnimate()
     controls.update()
     dragControls.update()
-    // const delta = clock.getDelta()
-    // flyControls.update()
+
     renderer.render(scene, camera);
     window.requestAnimationFrame(animate);
 }
