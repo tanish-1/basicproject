@@ -7,6 +7,8 @@ import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 import {FlyControls, HDRLoader} from "three/addons";
 import gsap from 'gsap';
 import { DragControls } from 'three/addons/controls/DragControls.js';
+import { FontLoader } from 'three/examples/jsm/loaders/FontLoader.js'
+import { TextGeometry} from "three/examples/jsm/geometries/TextGeometry";
 
 const gui = new GUI({
     title:'Interactive3DPlayground',
@@ -110,6 +112,7 @@ Planets.map((planet) => {
           new THREE.SphereGeometry(planet.radius,planet.segments,planet.segments),
           planet.material)
     planet.mesh.position.x = distance
+
     distance += planet.radius * 2.8 + 3
     scene.add(planet.mesh)
 
@@ -165,6 +168,27 @@ earthUi.add(PlanetRadius,'earthRadius')
             64,
             64) ;
     })
+/*
+Fonts
+ */
+// const fontLoader = new FontLoader()
+//
+// fontLoader.load('./fonts/helvetiker_regular.typeface.json',(font)=>{
+//     const textGeometry = new TextGeometry(
+//         'Sun',
+//         {
+//             font: font,
+//             size: 0.3,
+//             height:0.2,
+//             curveSegments:6,
+//             bevelEnabled: true,
+//             bevelThickness:0.03,
+//             bevelSize: 0.02,
+//             bevelOffset: 0,
+//             bevelSegments: 4
+//         }
+//     )
+// })
 
 /*
 camera
